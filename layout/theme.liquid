@@ -1,0 +1,485 @@
+{% liquid
+  assign enable_rtl = settings.rtl
+  assign iso_code = request.locale.iso_code
+  assign lis_language_rtl = settings.language_rtl
+  if lis_language_rtl != blank
+    if lis_language_rtl contains iso_code
+      assign enable_rtl = true
+    else
+      assign enable_rtl = false
+    endif
+  endif
+%}
+
+<!doctype html>
+<html
+  class="no-js{% if enable_rtl %} body-rtl{% endif %} {% if settings.pre_load_page %}overflow-hidden{% endif %}"
+  lang="{{ iso_code }}"
+>
+  <head>
+{% comment %}ElHeadStart{% endcomment %}{% unless request.design_mode %}{% comment %}EasylockdownHeadBegin{% endcomment %}{% capture elhRender %}{% render 'easylockdown_head', easylockdownRender: true, easylockdownOnlySpecialPriceSelector: easylockdownOnlySpecialPriceSelector, easylockdownCustomPriceSelector: easylockdownCustomPriceSelector %}{% endcapture %}{% assign elhRender = elhRender | split: '--elhResults--'%}{{ elhRender[0] }}{% comment %}EasylockdownHeadEnd{% endcomment %}{% endunless %}{% comment %}ElHeadEnd{% endcomment %}
+    <link rel="preload" href="{{ 'geolocation.js' | asset_url }}" as="script">
+    <script src="{{ 'geolocation.js' | asset_url }}" defer ></script>
+    {% comment %}
+      Customer Tag Based Redirect - Bidirectional
+      Redirects TO mx domain if customer has Mexico tag
+      Redirects FROM mx domain if customer does NOT have Mexico tag
+      Add this to theme.liquid in the <head>
+{% comment %}ElHeadStart{% endcomment %}{% unless request.design_mode %}{% comment %}EasylockdownHeadBegin{% endcomment %}{% capture elhRender %}{% render 'easylockdown_head', easylockdownRender: true, easylockdownOnlySpecialPriceSelector: easylockdownOnlySpecialPriceSelector, easylockdownCustomPriceSelector: easylockdownCustomPriceSelector %}{% endcapture %}{% assign elhRender = elhRender | split: '--elhResults--'%}{{ elhRender[0] }}{% comment %}EasylockdownHeadEnd{% endcomment %}{% endunless %}{% comment %}ElHeadEnd{% endcomment %} section
+    {% endcomment %}
+
+    {% if customer %}
+      {% comment %} Check if customer has Mexico tag {% endcomment %}
+      {% assign is_mexico_customer = false %}
+      
+      {% for tag in customer.tags %}
+        {% assign tag_lower = tag | downcase %}
+        {% if tag_lower == 'mexico' or tag_lower == 'mexico customer' %}
+          {% assign is_mexico_customer = true %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+      
+      <script>
+        (function() {
+          const MX_DOMAIN = 'mx.baroccowholesale.com';
+          const MAIN_DOMAIN = 'baroccowholesale.com';
+          const DEBUG = true;
+          const IS_MEXICO_CUSTOMER = {{ is_mexico_customer | json }};
+          const CURRENT_HOSTNAME = window.location.hostname;
+          
+          function log(message, data) {
+            if (DEBUG) {
+              console.log(`[CUSTOMER-REDIRECT] ${message}`, data || '');
+            }
+          }
+          
+          log('Customer logged in');
+          log('Has Mexico tag:', IS_MEXICO_CUSTOMER);
+          log('Current hostname:', CURRENT_HOSTNAME);
+          
+          // Scenario 1: Mexico customer on MAIN domain → Redirect to MX
+          if (IS_MEXICO_CUSTOMER && !CURRENT_HOSTNAME.includes(MX_DOMAIN)) {
+            log('Mexico customer detected on main domain - redirecting to MX');
+            
+            const currentPath = window.location.pathname;
+            const currentSearch = window.location.search;
+            const currentHash = window.location.hash;
+            const redirectUrl = `https://${MX_DOMAIN}${currentPath}${currentSearch}${currentHash}`;
+            
+            log('Redirecting to:', redirectUrl);
+            window.location.replace(redirectUrl);
+            return;
+          }
+          
+          // Scenario 2: NON-Mexico customer on MX domain → Redirect to MAIN
+          if (!IS_MEXICO_CUSTOMER && CURRENT_HOSTNAME.includes(MX_DOMAIN)) {
+            log('Non-Mexico customer detected on MX domain - redirecting to main domain');
+            
+            const currentPath = window.location.pathname;
+            const currentSearch = window.location.search;
+            const currentHash = window.location.hash;
+            const redirectUrl = `https://${MAIN_DOMAIN}${currentPath}${currentSearch}${currentHash}`;
+            
+            log('Redirecting to:', redirectUrl);
+            window.location.replace(redirectUrl);
+            return;
+          }
+          
+          // Scenario 3: Customer is on correct domain
+          log('Customer is on correct domain - no redirect needed');
+          
+        })();
+      </script>
+    {% endif %}
+    {% comment %} END CUSTOMER REDIRECT MEXICO {% endcomment %}
+    <link rel="preload" href="https://cdn.shopify.com/extensions/d71bb688-097e-46ed-b77d-35d02166d18a/sami-order-limits-10/assets/samita.orderlimit.index.js" as="script">
+    <script>
+  function waitForElement(selector) {
+    return new Promise(resolve => {
+        if (document.querySelector(selector)) {
+            return resolve(document.querySelector(selector));
+        }
+
+        const observer = new MutationObserver(mutations => {
+            if (document.querySelector(selector)) {
+                observer.disconnect();
+                resolve(document.querySelector(selector));
+            }
+        });
+
+        // Wait for document.body to be available
+        if (document.body) {
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+        } else {
+            // If body isn't available, wait for it
+            document.addEventListener('DOMContentLoaded', () => {
+                observer.observe(document.body, {
+                    childList: true,
+                    subtree: true
+                });
+            });
+        }
+    });
+}
+
+// Usage
+waitForElement('.gl-d-searchbox').then((form) => {
+    form.action = "https://baroccowholesale.myshopify.com/collections/new-arrivals?sort_by=relevance";
+    console.log('Form action updated successfully'); // Added for debugging
+}).catch(error => {
+    console.error('Error:', error); // Added for debugging
+});
+</script>
+ 
+ 
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_mobile_browser }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+      {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+    <meta name="description" content="{{ page_description | default: shop.description | default: shop.name | escape }}">
+    {% render 'meta-tags' %}
+    {{ content_for_header }}
+    <script>
+      document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+      if (Shopify.designMode) {
+        document.documentElement.classList.add('shopify-design-mode');
+      }
+    </script>
+    {%- render 'head-assets' -%}
+
+    {{ shop.metafields.loox.global_html_head }}
+    {% if settings.pre_load_page %}
+      <style>
+
+       
+        .preloader {
+          position: fixed;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          background-color: white;
+          width: inherit;
+          height: inherit;
+          z-index: 99999999;
+          inset: 0;
+          }
+        .preloader-icon {
+          background-position: center;
+          background-repeat: no-repeat;
+          background-size: contain;
+        }
+        .preloader-dot-loading {
+          background-image: url("{{ 'dots-loading.gif' | asset_url }}");
+          width: 35px;
+          height: 35px;
+        }
+        .preloader-infinity {
+          background-image: url("{{ 'infinity.gif' | asset_url }}");
+          width: 50px;
+          height: 50px;
+        }
+        .preloader-spin {
+          background-image: url("{{ 'spin.gif' | asset_url }}");
+          width: 30px;
+          height: 30px;
+        }
+        .preloader-spinner {
+          background-image: url("{{ 'spinner.gif' | asset_url }}");
+          width: 50px;
+          height: 50px;
+        }
+      </style>
+      <script>
+        window.addEventListener('load', function () {
+          setTimeout(() => {
+            document.getElementById('preloader').style.display = 'none';
+            document.querySelector('html').classList.remove('overflow-hidden');
+          }, 500);
+        });
+      </script>
+    {% endif %}
+
+
+
+   {% unless customer %}
+ <style>
+     .multivariants_block_prc_holder, .multivariants_block_qty_holder, #multivariants_setbox_footer, .bls__product-item .bls__js-addtocart {
+        display: none !important; 
+    }     
+     
+  </style>
+{% endunless %}  
+
+
+    {% if customer %}
+  <!-- Customer is logged in -->
+   <style>
+     #newsletterp_0 {
+      display: none !important;
+    } 
+      </style>
+{% else %}
+  <!-- Customer is not logged in -->
+   <style>
+     
+      </style>
+{% endif %}
+
+     
+     
+   
+   
+  
+    <style> 
+      .language-switcher-desktop{
+          display: none !important;
+        }
+      @media only screen and (max-width: 1024px) {
+        .language-switcher-desktop{
+          display: block !important;
+        }
+        .navigation .mobile-menu-content .horizontal-list{
+          overflow:visible;    
+        }
+      }
+      .bitlogin-root button {
+        background-color:white !important;
+        box-shadow: unset !important;
+        margin-bottom: 5px !important;
+  width: 100% !important;
+}
+      .disclosure-mobile {
+      display:none !important; 
+        
+      }
+
+      .main-nav localization-form {
+        {% comment %} display:none;  {% endcomment %}
+      }
+      .hover__show-nav .swiper-arrow {
+        display:none; 
+      }
+   .spf-product__swatchs + .spf-product__swatchs {
+    display: none;
+}
+      
+       .login-prompt-product {
+         border: 1px solid #000;
+    border-radius: 8px;
+    padding: 7px;
+    text-align: center;
+    margin: 10px 0;
+    font-size: 13px;
+    width: 90%; 
+    }
+    .login-prompt-product a {
+      text-decoration: underline;
+    }
+      
+      .bls__product-details-infor.label-depend-on-button {
+        
+      } 
+      #variant-radios {
+        display:none; 
+      }
+      .quantity-pack-selector {
+        display:none; 
+      }
+      .heading-title.search-result {
+        color:#fff !important; 
+      }
+      .show-banner.show-beside, .not-bg:not(.show-banner) {
+        background:#111111 !important; 
+        margin-bottom: 4rem !important;  
+      }
+          
+      .bls__product-quickview.bls_tooltip {
+        display:none; 
+      }
+      #bls__shipping {
+         display:none; 
+       }
+      .tax-note.caption-large.rte {
+        display:none !important; 
+      }
+        body {
+          top:0 !important; 
+        }
+      .VIpgJd-ZVi9od-ORHb-OEVmcd {
+        display:none; 
+      }
+      
+        .goog-te-gadget {
+                color: transparent !important; 
+        }
+      .VIpgJd-ZVi9od-l4eHX-hSRGPd {
+        display:none; 
+      }
+        
+        .search__type-popup {
+          z-index:999999 !important; 
+        }
+      .slide__block-description p{
+        color: #fff;
+      }
+      .faq-content {
+        padding:0 100px !important; 
+      }
+      .home-search-btn:before  {
+          z-index:0; 
+        } 
+      .home-search-btn {
+      padding: 20px 80px;
+    color: #000;
+    text-transform: uppercase;
+      }
+       .home-search-btn:hover {
+         background:#000; color:#fff !important; 
+       }
+      .goog-te-gadget .goog-te-combo {
+        height:auto !important; 
+      }
+
+      /* Target the cart item with the specific product type class */
+      .cannot-remove-item {
+        /* This ensures the row acts as a block for internal adjustments if needed */
+        display: table-row; 
+      }
+
+      /* Hide the Quantity Adjuster/Input for the item */
+      .cannot-remove-item .cart-item__quantity-wrapper .quantity__input  {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;         
+        pointer-events: none;
+      }
+
+      .cannot-remove-item .cart-item__quantity-wrapper .quantity__button  {
+        /* The class wrapping the quantity-input element */
+        display: none !important;
+      }
+
+      /* Optional: If you still want to show the Quantity number but remove the adjuster/input */
+      .cannot-remove-item .cart-item__quantity {
+        /* Set a new alignment/display if the wrapper is removed */
+        text-align: center; /* Adjust as needed for your layout */
+      }
+
+      /* Hide the Delete/Remove Button for the item */
+      .cannot-remove-item cart-remove-button {
+        /* This is the custom element wrapping the remove link/button */
+        display: none !important;
+      }
+
+      /* Also hide the table header column for the delete button if all items are "cannot-remove" (Less safe, only for consistency) */
+      /* The header is the 5th <th> element in the <thead> row. This is not ideal as it affects all items.
+        A better solution would require liquid logic in the <thead> as well, but for CSS-only:
+      */
+      /* The 5th column header (for the delete button) */
+      #main-cart-items .cart-items thead tr th:nth-child(5) {
+        /* This will hide the header column if there are no "removable" items.
+          If there are mixed items, the header will still show. */
+        visibility: hidden;
+        width: 0;
+      }
+       .cart-drawer-button-wrapper{
+        display:flex;flex-direction:row;
+        gap:10px;
+      }
+      .cart-drawer-button-wrapper .btn{
+        padding:0;
+        flex-basis:50%;
+        margin-bottom:10px !important;
+      }
+      html.hside_opened #shopify-section-mobile-stickybar .fixed-bottom{
+      z-index:0 !important;
+      }
+      .bls-minicart-content .btn.btn-primary.bls-btn-checkout{
+        display:none !important;
+      }
+      {% if customer %}
+      .multivariants_block_select {
+          border: 2px solid black;
+      }
+      .multivariants_block_option_label
+      {
+        color:black !important;
+        font-weight:500 !important;
+      }
+      summary:hover{
+        cursor:pointer;
+      }
+      {% endif %}
+      {% comment %} {% if customer %}
+        {% if customer.tags contains 'approved' or customer.tags contains 'Approved' %}
+        {% else %} 
+          .price,
+          .price *,
+          .money,
+          .money * {
+            display:none !important;
+          }
+        {% endif %}
+      {% endif %} {% endcomment %}
+        {% comment %}
+  Check if all products in cart meet 3 unit MOQ
+  Place this in your cart template or layout file
+{% endcomment %}
+
+ 
+    </style>
+  {% render 'sq-assets' %}
+</head>
+  
+  <body class="gradient {% if template.name == 'collection' %}template-collection{% endif %}{% if template.name == 'product' %}template-product {% endif %}{% if template.name == 'index' %}template-index{% endif %} {%- if settings.general_layout == 'boxed' -%}box-layout{% elsif settings.general_layout == 'full_width' %}full-width-layout{% else %}{%- endif -%} {% if settings.content_center %}item-center{% endif %} {% if settings.image_style != blank %}product-images-style-radius{% endif %} {% if template.suffix contains 'layout-2' %}product-digital-layout-2{% endif %}">
+   
+   
+    <div class="bls-wrapper">
+      {% if settings.pre_load_page %}
+        <div class="preloader" id="preloader">
+          <div class="preloader-icon preloader-{{ settings.icon_preload }}"></div>
+        </div>
+      {% endif %}
+      <div class="bls__overlay d-none-overlay"></div>
+      {%- sections 'header-group' -%}
+      <main
+        id="MainContent"
+        class="content-for-layout focus-none{% if template == 'product' or template == 'page.wishlist' or template == "page.recently-viewed-products" %} skeleton-product-detail{% endif %}"
+        role="main"
+        tabindex="-1"
+      >
+        {% comment %}ElBodyStart{% endcomment %}{% unless request.design_mode %}{% comment %}{{ content_for_layout }}{% endcomment %}{% render 'easylockdown_body', content_for_layout: content_for_layout, elhDefines: elhRender[1] %}{% else %} {{ content_for_layout }} {% endunless %}{% comment %}ElBodyEnd{% endcomment %}
+      </main>
+      {%- sections 'overlay-group' -%}
+      {%- sections 'footer-group' -%}
+      {%- section 'mobile-stickybar' -%}
+      {%- section 'custom-colors' -%}
+    </div>
+    {%- render 'content-bottom' -%}
+    {%- render 'scripts-tag' -%}
+    {{ shop.metafields.loox.global_html_body }}
+    {% if customer %}
+    <script defer src="{{ 'surcharge-enforcer.js' | asset_url }}"></script>
+    {% endif %}
+
+ 
+
+      
+  </body>
+</html>

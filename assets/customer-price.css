@@ -1,0 +1,58 @@
+/* ============================================================
+   customer-price.css
+   Minimal styles for the customer-price snippet outputs.
+   Add to your theme stylesheet or include via:
+     {{ 'customer-price.css' | asset_url | stylesheet_tag }}
+   ============================================================ */
+
+/* ── Product page price (customer-price.liquid) ── */
+.customer-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35em;
+}
+
+.customer-price__current {
+  font-size: 1.4em;
+  font-weight: 700;
+  color: var(--color-foreground, #121212);
+}
+
+.customer-price__compare-amount {
+  font-size: 1em;
+  color: var(--color-foreground-secondary, #6b6b6b);
+  text-decoration: line-through;
+}
+
+.customer-price__sale-badge {
+  display: inline-block;
+  padding: 0.2em 0.5em;
+  font-size: 0.75em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background-color: var(--color-sale-badge-background, #e63636);
+  color: var(--color-sale-badge-text, #ffffff);
+  border-radius: 3px;
+}
+
+/* ── Collection card price (customer-price-collection.liquid) ── */
+.card-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+
+.card-price__current,
+.card-price__range {
+  font-weight: 600;
+  color: var(--color-foreground, #121212);
+}
+
+.card-price__compare {
+  font-size: 0.9em;
+  color: var(--color-foreground-secondary, #6b6b6b);
+  text-decoration: line-through;
+}

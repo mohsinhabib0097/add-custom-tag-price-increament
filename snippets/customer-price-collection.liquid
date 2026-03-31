@@ -1,0 +1,41 @@
+{% assign has_new_mh_tag = false %}
+{% if customer %}
+  {% for tag in customer.tags %}
+    {% if tag == 'new-mh' %}
+      {% assign has_new_mh_tag = true %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{% assign base_price         = product.price %}
+{% assign base_compare_price = product.compare_at_price %}
+{% assign base_price_min     = product.price_min %}
+{% assign base_price_max     = product.price_max %}
+
+{% if has_new_mh_tag %}
+  {% assign display_price     = base_price     | times: 11 | divided_by: 10 %}
+  {% assign display_price_min = base_price_min | times: 11 | divided_by: 10 %}
+  {% assign display_price_max = base_price_max | times: 11 | divided_by: 10 %}
+  {% if base_compare_price and base_compare_price > base_price %}
+    {% assign display_compare_price = base_compare_price | times: 11 | divided_by: 10 %}
+  {% endif %}
+{% else %}
+  {% assign display_price     = base_price %}
+  {% assign display_price_min = base_price_min %}
+  {% assign display_price_max = base_price_max %}
+  {% if base_compare_price and base_compare_price > base_price %}
+    {% assign display_compare_price = base_compare_price %}
+  {% endif %}
+{% endif %}
+
+<div class="card-price" data-has-markup="{{ has_new_mh_tag }}">
+  {% if display_compare_price %}
+    <s class="card-price__compare">{{ display_compare_price | money }}</s>
+  {% endif %}
+  {% if product.price_varies %}
+    <span class="card-price__range">{{ display_price_min | money }} – {{ display_price_max | money }}</span>
+  {% else %}
+    <span class="card-price__current">{{ display_price | money }}</span>
+  {% endif %}
+</div>

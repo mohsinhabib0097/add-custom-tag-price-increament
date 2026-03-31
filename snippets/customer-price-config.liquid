@@ -1,0 +1,16 @@
+{% assign customer_has_new_mh_tag = false %}
+{% if customer %}
+  {% for tag in customer.tags %}
+    {% if tag == 'new-mh' %}
+      {% assign customer_has_new_mh_tag = true %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+<script>
+  window.CustomerPriceConfig = {
+    hasNewMhTag: {{ customer_has_new_mh_tag | json }},
+    markupRate:  1.10
+  };
+</script> 

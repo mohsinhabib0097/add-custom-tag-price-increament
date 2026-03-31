@@ -1,0 +1,38 @@
+{% assign price_variant = variant | default: product.selected_or_first_available_variant %}
+{% assign base_price = price_variant.price %}
+{% assign base_compare_price = price_variant.compare_at_price %}
+
+{% assign has_new_mh_tag = false %}
+{% if customer %}
+  {% for tag in customer.tags %}
+    {% if tag == 'new-mh' %}
+      {% assign has_new_mh_tag = true %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{% if has_new_mh_tag %}
+  {% assign display_price = base_price | times: 11 | divided_by: 10 %}
+  {% if base_compare_price and base_compare_price > base_price %}
+    {% assign display_compare_price = base_compare_price | times: 11 | divided_by: 10 %}
+  {% endif %}
+{% else %}
+  {% assign display_price = base_price %}
+  {% if base_compare_price and base_compare_price > base_price %}
+    {% assign display_compare_price = base_compare_price %}
+  {% endif %}
+{% endif %}
+
+<span class="customer-price" data-has-markup="{{ has_new_mh_tag }}">
+  {% if display_compare_price %}
+    <s class="customer-price__compare-amount">{{ display_compare_price | money }}</s>
+  {% endif %}
+  <span class="customer-price__current">
+    {% if product.price_varies and variant == blank %}
+      {{ display_price | money }}
+    {% else %}
+      {{ display_price | money }}
+    {% endif %}
+  </span>
+</span>
